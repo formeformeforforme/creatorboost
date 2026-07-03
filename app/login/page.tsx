@@ -1,14 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
 
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [mode, setMode] = useState<"signup" | "login">("signup");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +41,7 @@ export default function LoginPage() {
         }
 
         setMessage(
-          "Account created. Check your email if confirmation is enabled, otherwise login now."
+          "Account created. Login now, or check email if confirmation is enabled."
         );
         setMode("login");
       } else {
@@ -59,7 +59,7 @@ export default function LoginPage() {
 
       if (error.message.toLowerCase().includes("rate limit")) {
         setMessage(
-          "Supabase email rate limit exceeded. Turn off email confirmation for local testing, wait around 1 hour, or use custom SMTP."
+          "Supabase email rate limit exceeded. For localhost, turn off email confirmation or wait around 1 hour."
         );
       } else {
         setMessage(error.message);
@@ -70,21 +70,52 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center px-5 py-10">
-      <div className="card w-full max-w-md p-7">
-        <Link href="/" className="text-2xl font-black">
-          Creator<span className="text-cyan-300">Boost</span>
+    <main className="warm-shell grid min-h-screen place-items-center px-5 py-10">
+      <div className="card-strong w-full max-w-xl p-6 md:p-10">
+        <Link href="/" className="mx-auto flex w-fit items-center gap-3">
+          <div className="brand-icon">⚡</div>
+          <span className="text-3xl font-black tracking-tight text-slate-950">
+            CreatorBoost
+          </span>
         </Link>
 
-        <h1 className="mt-8 text-4xl font-black">
-          {mode === "signup" ? "Create account" : "Welcome back"}
-        </h1>
-
-        <p className="muted mt-3">
-          Login to add your channel, discover creators, and unlock visibility.
+        <p className="mt-5 text-center text-lg font-bold text-slate-500">
+          Get discovered by real creators.
         </p>
 
-        <form onSubmit={handleAuth} className="mt-7 space-y-4">
+        <div className="mt-9 grid grid-cols-2 rounded-full border border-orange-100 bg-orange-50 p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setMode("signup");
+            }}
+            className={`rounded-full px-5 py-4 text-sm font-black transition ${
+              mode === "signup"
+                ? "bg-white text-slate-950 shadow-sm"
+                : "text-slate-500"
+            }`}
+          >
+            Create Account
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setMode("login");
+            }}
+            className={`rounded-full px-5 py-4 text-sm font-black transition ${
+              mode === "login"
+                ? "bg-white text-slate-950 shadow-sm"
+                : "text-slate-500"
+            }`}
+          >
+            Log In
+          </button>
+        </div>
+
+        <form onSubmit={handleAuth} className="mt-8 space-y-4">
           {mode === "signup" && (
             <input
               className="input"
@@ -107,43 +138,38 @@ export default function LoginPage() {
           <input
             className="input"
             type="password"
-            placeholder="Password, minimum 6 characters"
+            placeholder={mode === "signup" ? "Create password" : "Password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             minLength={6}
             required
           />
 
-          <button
-            className="btn btn-primary w-full"
-            disabled={loading}
-            type="submit"
-          >
+          <button className="btn btn-primary w-full text-lg" disabled={loading}>
             {loading
               ? "Please wait..."
               : mode === "signup"
-                ? "Create Account"
-                : "Login"}
+                ? "Create free account →"
+                : "Log in →"}
           </button>
         </form>
 
         {message && (
-          <p className="mt-5 rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-sm text-slate-200">
+          <div className="mt-5 rounded-3xl border border-orange-200 bg-orange-50 p-5 text-sm font-bold text-orange-900">
             {message}
-          </p>
+          </div>
         )}
 
-        <button
-          className="mt-6 w-full text-center text-sm font-bold text-cyan-200"
-          onClick={() => {
-            setMessage("");
-            setMode(mode === "signup" ? "login" : "signup");
-          }}
-        >
-          {mode === "signup"
-            ? "Already have account? Login"
-            : "New user? Create account"}
-        </button>
+        <p className="mt-6 text-center text-sm font-bold leading-6 text-slate-500">
+          By continuing, you agree to use CreatorBoost for genuine creator
+          discovery and visibility.
+        </p>
+
+        <div className="mt-8 border-t border-orange-100 pt-6 text-center">
+          <Link href="/" className="font-black text-orange-600">
+            ← Back to home
+          </Link>
+        </div>
       </div>
     </main>
   );
